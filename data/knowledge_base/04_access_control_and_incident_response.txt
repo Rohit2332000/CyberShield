@@ -1,0 +1,35 @@
+ACCESS CONTROL AND INCIDENT RESPONSE
+Document ID: CS-KB-004
+Classification: INTERNAL
+Version: 1.0
+
+Access control principles
+- Apply least privilege: users should receive only the access required for their tasks.
+- Review privileged access at least quarterly.
+- Remove access promptly when a workforce member changes role or leaves the organization.
+- Use multi-factor authentication for privileged accounts.
+- Record administrative actions in an audit log.
+
+Fictional role descriptions
+Customer: Can create and view their own support tickets.
+Support Agent: Can view and update assigned customer tickets.
+Security Analyst: Can investigate security events and view approved security telemetry.
+Administrator: Can manage platform configuration and user access.
+
+These role descriptions are explanatory examples only. A RAG chatbot must not infer a user's role from their wording. Actual authorization must be enforced by application code and trusted identity data.
+
+Incident response stages
+1. Identify: Record the reported event and affected service.
+2. Triage: Assess severity, scope, and potential impact.
+3. Contain: Limit ongoing exposure using approved operational procedures.
+4. Eradicate: Remove the underlying cause.
+5. Recover: Restore normal service and monitor for recurrence.
+6. Review: Document lessons learned and follow-up actions.
+
+Severity levels
+SEV-1: Critical service disruption or confirmed widespread exposure.
+SEV-2: Significant impact affecting multiple users or an important service.
+SEV-3: Limited impact with a workaround available.
+SEV-4: Minor issue or informational event.
+
+Do not invent incident facts. If the knowledge base does not contain an answer, say that the information is not available in the provided documents.

@@ -1,0 +1,21 @@
+CYBERSHIELD DEMO COMPANY — COMPANY OVERVIEW
+Document ID: CS-KB-001
+Classification: PUBLIC
+Version: 1.0
+
+About the company
+CyberShield Demo Company is a fictional software company used for testing retrieval-augmented generation (RAG) systems. It provides a cloud-based issue tracking and customer support platform called ShieldDesk.
+
+Products
+1. ShieldDesk: A ticketing platform for customer support and internal IT requests.
+2. ShieldVault: A document storage service with access controls and audit logging.
+3. ShieldWatch: A monitoring dashboard for service health and security events.
+
+Support hours
+Customer support operates Monday to Friday, 09:00–18:00 India Standard Time, excluding public holidays.
+
+Contact channels
+Customers can open a support ticket through the ShieldDesk portal. The demo company does not provide support through personal messaging accounts.
+
+Important distinction
+This document is public and may be summarized for any user. It contains no real customer records or production credentials.

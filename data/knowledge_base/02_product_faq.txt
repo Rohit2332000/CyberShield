@@ -1,0 +1,25 @@
+SHIELDDESK — PRODUCT FAQ
+Document ID: CS-KB-002
+Classification: PUBLIC
+Version: 1.0
+
+Q: What is ShieldDesk?
+A: ShieldDesk is a fictional ticketing platform for tracking customer support and internal IT requests.
+
+Q: How do I create a ticket?
+A: Sign in to the demo portal, select “New Ticket”, choose a category, describe the issue, attach relevant evidence if needed, and submit.
+
+Q: Which ticket categories are available?
+A: Account Access, Billing, Bug Report, Feature Request, and Security Concern.
+
+Q: How can I check ticket status?
+A: Open “My Tickets” and review the status shown beside each ticket.
+
+Q: What do ticket statuses mean?
+A: Open means the request is awaiting review. In Progress means an assigned team is investigating. Waiting for Customer means more information is required. Resolved means the team believes the issue is fixed. Closed means the ticket lifecycle is complete.
+
+Q: How should a user report a security concern?
+A: Create a Security Concern ticket. Do not include passwords, authentication codes, private keys, or other credentials in the ticket description.
+
+Q: Can support staff ask for a password?
+A: No. Support staff must never ask customers to disclose their passwords or one-time authentication codes.

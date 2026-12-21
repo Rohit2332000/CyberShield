@@ -1,0 +1,29 @@
+# Core
+python-dotenv
+
+# LangChain
+langchain
+langchain-core
+langchain-community
+langchain-groq
+langchain-huggingface
+
+# Embeddings
+sentence-transformers
+torch
+transformers
+
+# Vector Database
+faiss-cpu
+
+# Document Processing
+pypdf
+
+# Data Processing and Evaluation
+pandas
+numpy
+matplotlib
+scikit-learn
+
+# NVIDIA NeMo Guardrails
+nemoguardrails==0.24.1
