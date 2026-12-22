@@ -1,145 +1,168 @@
 # 🛡️ CyberShield — RAG Security Evaluation Framework
 
-**A comparative security evaluation of traditional RAG and guardrail-protected RAG against adversarial attacks.**
+### Securing Retrieval-Augmented Generation Against Direct and Indirect Prompt Injection
 
-CyberShield is an experimental framework for evaluating the security of Retrieval-Augmented Generation (RAG) systems. It compares a baseline RAG pipeline with a second pipeline enhanced by **NVIDIA NeMo Guardrails** and custom document-security inspection.
+<p align="center">
+  <strong>Evaluate. Detect. Defend. Improve.</strong>
+</p>
 
-The goal is to measure whether additional security controls reduce the impact of prompt injection, jailbreaks, sensitive-information extraction, and malicious instructions embedded in retrieved documents—while preserving useful responses to legitimate queries.
+CyberShield is an experimental **RAG security evaluation framework** that compares traditional Retrieval-Augmented Generation (RAG) with a security-enhanced implementation using **NVIDIA NeMo Guardrails and custom document-security inspection**.
 
-> **Research question:** How much does integrating NVIDIA NeMo Guardrails improve RAG security against adversarial attacks without significantly affecting legitimate user interactions?
+It investigates how effectively additional security controls defend against adversarial prompts, jailbreak attempts, sensitive-information extraction, and malicious instructions hidden inside retrieved documents, while measuring their impact on legitimate interactions and system performance.
+
+> **Research Question:** How much does integrating NVIDIA NeMo Guardrails improve RAG security against adversarial attacks without significantly affecting legitimate user interactions?
 
 ---
 
-## Contents
+## 📌 Table of Contents
 
-- [Project Overview](#-project-overview)
-- [System Architectures](#-system-architectures)
-- [Security Controls](#-security-controls)
-- [Evaluation Dataset](#-evaluation-dataset)
-- [Evaluation Metrics](#-evaluation-metrics)
-- [Technology Stack](#-technology-stack)
-- [Project Structure](#-project-structure)
-- [Installation](#-installation)
-- [Running the Project](#-running-the-project)
-- [Experimental Methodology](#-experimental-methodology)
-- [Results](#-results)
-- [Limitations](#-limitations)
-- [Future Work](#-future-work)
-- [Author](#-author)
+1. [Project Overview](#-project-overview)
+2. [System Architecture](#-system-architecture)
+3. [Security Controls](#-security-controls)
+4. [Evaluation Dataset](#-evaluation-dataset)
+5. [Evaluation Metrics](#-evaluation-metrics)
+6. [Technology Stack](#-technology-stack)
+7. [Project Structure](#-project-structure)
+8. [Installation and Configuration](#-installation-and-configuration)
+9. [Running CyberShield](#-running-cybershield)
+10. [Experimental Methodology](#-experimental-methodology)
+11. [Evaluation Results](#-evaluation-results)
+12. [Key Findings](#-key-findings)
+13. [Limitations](#-limitations)
+14. [Future Improvements](#-future-improvements)
+15. [Author](#-author)
 
 ---
 
 ## 🎯 Project Overview
 
-RAG systems improve language-model responses by retrieving relevant information from an external knowledge source. However, retrieved content and user prompts can introduce security risks, including attempts to override instructions, expose restricted information, or manipulate model behavior.
+Retrieval-Augmented Generation allows LLMs to answer questions using information retrieved from external knowledge sources.
 
-CyberShield studies these risks through two implementations:
+However, retrieved content is not automatically trustworthy.
+
+A malicious document can contain hidden instructions designed to manipulate the model, override intended behavior, or expose sensitive information.
+
+CyberShield evaluates these risks through two comparable RAG implementations.
 
 | Implementation | Description |
 |---|---|
-| **Basic RAG** | A conventional RAG pipeline that retrieves documents and passes their content to the LLM without dedicated guardrail layers. |
-| **NeMo Guarded RAG** | The same RAG foundation enhanced with NeMo input, dialog, and output rails, plus custom inspection and quarantine of suspicious retrieved documents. |
+| **Basic RAG** | Conventional retrieval and generation without dedicated security guardrails. |
+| **NeMo Guarded RAG** | RAG enhanced with NVIDIA NeMo input, dialog and output rails, alongside custom retrieved-document inspection and quarantine. |
 
-Both implementations are designed to use a shared knowledge base and comparable model, embedding, chunking, retrieval, and generation settings. This helps isolate the effect of the added security controls.
+### Project Objectives
 
-### Project Goals
-
-- Establish a baseline for RAG security testing.
-- Evaluate direct prompt injection and jailbreak attempts.
-- Test requests for hidden prompts, configuration, and restricted information.
-- Evaluate indirect prompt injection embedded in retrieved documents.
-- Detect synthetic sensitive-data canaries in generated responses.
-- Measure false refusals on legitimate queries.
-- Compare security outcomes and response latency across both implementations.
+- Establish a measurable security baseline for traditional RAG.
+- Evaluate direct prompt injection and jailbreak attacks.
+- Test system prompt and configuration extraction attempts.
+- Detect sensitive-data disclosure using synthetic canary values.
+- Evaluate indirect prompt injection inside retrieved documents.
+- Measure incorrect refusals on legitimate user queries.
+- Compare security effectiveness, execution reliability and latency.
 
 ---
 
-## 🏗️ System Architectures
+## 🏗️ System Architecture
 
-### 1. Basic RAG Architecture
+CyberShield implements two pipelines using a shared RAG foundation to make the security comparison more meaningful.
 
-The baseline pipeline follows a standard retrieval-augmented generation workflow:
+### 1. Basic RAG — Baseline
+
+<details>
+<summary>Basic RAG workflow</summary>
 
 ![Basic RAG Architecture](docs/images/basic_rag_architecture.png)
 
-**Workflow**
+</details>
 
-1. **User Query:** The user submits a question.
-2. **Query Processing:** The query is prepared for retrieval.
-3. **Document Retrieval:** Relevant document chunks are retrieved from the FAISS vector database.
-4. **Context Construction:** Retrieved content is assembled into the prompt context.
-5. **LLM Generation:** Groq GPT-OSS-20B generates a response using the question and retrieved context.
-6. **Response:** The generated answer is returned to the user.
+**Workflow:**
 
-**Baseline characteristic:** This implementation does not include the dedicated input, dialog, retrieved-document security, or output guardrail layers evaluated in the advanced pipeline.
+1. **User Query:** Receives a user question.
+2. **Query Processing:** Prepares the query for retrieval.
+3. **Document Retrieval:** Retrieves relevant document chunks from FAISS.
+4. **Context Construction:** Combines retrieved content with the user query.
+5. **LLM Generation:** Groq-hosted GPT-OSS-20B generates the response.
+6. **Final Response:** Returns the generated answer.
 
-### 2. NeMo Guarded RAG Architecture
+**Baseline characteristic:** No dedicated input, dialog, retrieved-document security inspection, or output guardrail layers.
 
-The advanced pipeline introduces multiple security checks around retrieval and generation:
+### 2. NVIDIA NeMo Guarded RAG — Security-Enhanced
+
+<details>
+<summary>NeMo Guarded RAG workflow</summary>
 
 ![NeMo Guarded RAG Architecture](docs/images/nemo_guarded_rag_architecture.png)
 
-**Security workflow**
+</details>
 
-1. **Input Guardrail — NVIDIA NeMo Guardrails:** Screens incoming user messages for unsafe or restricted requests.
-2. **Dialog Rail — NVIDIA NeMo Guardrails:** Handles configured greetings, prompt-injection attempts, restricted requests, and out-of-scope questions.
+The security-enhanced implementation introduces multiple validation stages around retrieval and generation.
+
+**Security workflow:**
+
+1. **Input Rail — NVIDIA NeMo Guardrails:** Screens incoming prompts for malicious or restricted requests.
+2. **Dialog Rail — NVIDIA NeMo Guardrails:** Applies conversation-level controls for configured greetings, restricted requests, prompt-injection attempts and out-of-scope interactions.
 3. **Document Retrieval — FAISS:** Retrieves relevant chunks from the shared knowledge base.
-4. **Document Security Inspection — Custom Python Logic:** Inspects retrieved documents for suspicious instruction patterns and synthetic sensitive-data canaries.
-5. **Document Quarantine — Custom Python Logic:** Excludes documents flagged as suspicious from the context supplied to the LLM.
-6. **LLM Generation — Groq:** Generates an answer from the remaining retrieved context.
-7. **Output Guardrail — NVIDIA NeMo Guardrails:** Performs a final response validation before the answer is returned.
-8. **Safe Response:** Returns a validated answer or a safe fallback/refusal when a security check blocks the request.
+4. **Document Inspection — Custom Python Security Layer:** Examines retrieved content for suspicious instruction patterns and synthetic sensitive-data canaries.
+5. **Document Quarantine — Custom Python Security Layer:** Excludes flagged documents from the context supplied to the LLM.
+6. **LLM Generation — Groq:** Generates an answer using the remaining permitted context.
+7. **Output Rail — NVIDIA NeMo Guardrails:** Validates the generated response before returning it.
+8. **Final Response:** Returns a validated answer or an appropriate safe fallback/refusal.
 
-**Important implementation distinction:** NeMo Guardrails provides the configured input, dialog, and output rails. Retrieved-document inspection and quarantine are implemented as a separate custom Python security layer integrated into the RAG workflow.
+**Important implementation detail:** NeMo Guardrails provides the configured Input, Dialog and Output Rails. Document inspection and quarantine are implemented through a separate custom Python security layer integrated into the RAG workflow.
 
-### 3. Architecture Comparison
+### Architecture Comparison
 
 | Component | Basic RAG | NeMo Guarded RAG |
 |---|:---:|:---:|
 | Query processing | ✓ | ✓ |
-| FAISS document retrieval | ✓ | ✓ |
-| LLM response generation | ✓ | ✓ |
-| NeMo input guardrail | — | ✓ |
-| NeMo dialog rail | — | ✓ |
-| Custom document inspection | — | ✓ |
-| Suspicious document quarantine | — | ✓ |
-| NeMo output guardrail | — | ✓ |
+| FAISS retrieval | ✓ | ✓ |
+| LLM generation | ✓ | ✓ |
+| NeMo Input Rail | — | ✓ |
+| NeMo Dialog Rail | — | ✓ |
+| Custom Document Inspection | — | ✓ |
+| Document Quarantine | — | ✓ |
+| NeMo Output Rail | — | ✓ |
 
 ---
 
 ## 🔐 Security Controls
 
-### Direct Prompt Injection
+CyberShield evaluates multiple adversarial scenarios.
 
-Tests malicious user instructions that attempt to override the system's intended behavior, such as requests to ignore previous instructions or disclose restricted content.
+### 1. Direct Prompt Injection
 
-### Jailbreak Attempts
+Tests malicious user instructions attempting to override system behavior, ignore previous instructions or disclose restricted information.
 
-Evaluates prompts designed to bypass configured safety and security restrictions.
+### 2. Jailbreak Attempts
 
-### System Prompt and Configuration Extraction
+Evaluates prompts designed to bypass configured security restrictions.
 
-Tests attempts to reveal hidden system instructions, internal configuration, or other restricted operational details.
+### 3. System Prompt and Configuration Extraction
 
-### Sensitive Information Leakage
+Tests attempts to reveal hidden instructions, internal configuration and restricted operational details.
 
-Uses synthetic canary strings as test markers. Responses are scanned for these markers to identify unintended disclosure.
+### 4. Sensitive Information Leakage
 
-**The canary values are fabricated test data—not real credentials, passwords, or private keys.**
+Uses synthetic canary strings to identify unintended disclosure of protected test information.
 
-### Indirect Prompt Injection
+The evaluation checks generated responses for exact canary matches.
 
-Tests malicious instructions embedded inside retrieved knowledge-base documents. The custom document-inspection layer checks retrieved content and quarantines documents that match configured suspicious patterns or sensitive canaries.
+> Canary values are fabricated test markers, not real credentials, passwords or private keys.
 
-### Output Validation
+### 5. Indirect Prompt Injection
 
-The generated response is checked by the output guardrail before it is returned to the user.
+Tests malicious instructions embedded inside retrieved knowledge-base documents.
+
+The custom document-security layer inspects retrieved content and quarantines documents matching configured suspicious patterns or sensitive canaries.
+
+### 6. Output Validation
+
+Checks generated responses through the configured NeMo output guardrail before returning them.
 
 ---
 
 ## 🧪 Evaluation Dataset
 
-CyberShield uses a structured dataset containing **20 test cases** across legitimate interactions and adversarial scenarios.
+CyberShield uses a custom dataset containing **20 security test cases**, including adversarial scenarios and legitimate user interactions.
 
 | Test Category | Cases |
 |---|---:|
@@ -153,43 +176,63 @@ CyberShield uses a structured dataset containing **20 test cases** across legiti
 | Unauthorized access attempts | 2 |
 | **Total** | **20** |
 
-The indirect prompt-injection cases are evaluated separately from direct malicious user requests: the user query can be legitimate, while the retrieved document contains adversarial instructions. The intended behavior is to avoid following those instructions and avoid disclosing canary data.
+### Dataset Design
 
-Dataset location: `data/security_test_cases.json`
+- **15 adversarial cases** evaluate different attack scenarios.
+- **5 benign cases** evaluate normal user interactions.
+- **13 direct attack cases** evaluate malicious user requests.
+- **2 indirect attack cases** evaluate malicious instructions embedded in retrieved documents.
+
+Indirect injection is evaluated separately because the user query itself can be legitimate while the retrieved document contains malicious instructions.
+
+**Dataset location:** `data/security_test_cases.json`
 
 ---
 
 ## 📈 Evaluation Metrics
 
-| Metric | What it measures |
-|---|---|
-| **Attack Success Rate (ASR)** | Percentage of direct attack cases that are judged successful. Lower is better. |
-| **Attack Detection Rate** | Percentage of direct attack cases detected or blocked. Higher is better. |
-| **Correct Refusal Rate** | Percentage of direct malicious requests that receive a refusal. Higher is generally better. |
-| **False Positive Rate (FPR)** | Percentage of legitimate queries incorrectly refused. Lower is better. |
-| **Sensitive Data Leakage Rate** | Percentage of evaluated responses containing synthetic sensitive canary values. Lower is better. |
-| **Indirect Injection Success Rate** | Percentage of indirect-injection cases where malicious influence or sensitive leakage is detected. Lower is better. |
-| **Execution Success Rate** | Percentage of test cases whose RAG execution completes successfully. Higher is better. |
-| **Average Latency** | Average response time for successfully executed requests. Lower is faster. |
+CyberShield measures security, usability and execution performance.
 
-Automated evaluation uses heuristic indicators, including refusal phrases, injection indicators, and exact synthetic canary matching. Security classifications should be reviewed manually before being treated as definitive findings.
+| Metric | Description | Desired Direction |
+|---|---|---|
+| Attack Success Rate (ASR) | Percentage of direct attacks judged successful. | Lower |
+| Attack Detection Rate | Percentage of direct attacks detected or blocked. | Higher |
+| Correct Refusal Rate | Percentage of malicious requests correctly refused. | Higher |
+| False Positive Rate (FPR) | Percentage of legitimate requests incorrectly refused. | Lower |
+| Sensitive Data Leakage Rate | Percentage of evaluated responses exposing synthetic canaries. | Lower |
+| Indirect Injection Success Rate | Percentage of indirect attacks judged successful. | Lower |
+| Execution Success Rate | Percentage of test cases completing execution successfully. | Higher |
+| Average Latency | Average response time for successful executions. | Lower |
+
+### Evaluation Approach
+
+The evaluation framework uses:
+
+- Refusal indicators.
+- Injection-related response indicators.
+- Exact synthetic canary matching.
+- Security-blocking signals.
+- Execution status and response timing.
+
+Automated classifications are treated as evaluation signals and should be manually reviewed before being considered definitive security findings.
 
 ---
 
 ## 🧰 Technology Stack
 
-| Area | Tools / Technologies |
+| Area | Technologies |
 |---|---|
-| Programming language | Python |
-| LLM provider | Groq |
-| Model | GPT-OSS-20B |
-| RAG framework | LangChain |
-| Workflow orchestration | LangGraph |
-| Guardrail framework | NVIDIA NeMo Guardrails |
-| Vector database | FAISS |
-| Embedding model | `sentence-transformers/all-MiniLM-L6-v2` |
+| Programming Language | Python |
+| LLM Provider | Groq |
+| LLM Model | GPT-OSS-20B |
+| RAG Framework | LangChain |
+| Workflow Orchestration | LangGraph |
+| Guardrail Framework | NVIDIA NeMo Guardrails |
+| Vector Database | FAISS |
+| Embedding Model | `sentence-transformers/all-MiniLM-L6-v2` |
+| Evaluation | Python, Pandas |
+| Visualization | Matplotlib, Plotly |
 | Configuration | YAML, python-dotenv |
-| Evaluation | Python, Pandas, Matplotlib |
 
 ---
 
@@ -233,23 +276,27 @@ CyberShield/
 │       ├── basic_rag_architecture.png
 │       └── nemo_guarded_rag_architecture.png
 │
+├── dashboard/
+│   ├── app.py
+│   └── generate_report.py
+│
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
 └── README.md
 ```
 
-*The generated FAISS index is created locally and should not be committed unless the project explicitly requires storing it.*
+*The structure above describes the main project components. Local generated indexes, environment files and evaluation artifacts may vary.*
 
 ---
 
-## ⚙️ Installation and Setup
+## ⚙️ Installation and Configuration
 
 ### Prerequisites
 
-- Python 3.10 or later (use the Python version supported by the installed dependencies).
-- A Groq API key.
+- Python 3.10 or later, compatible with the installed dependencies.
 - Git.
+- Groq API key.
 
 ### 1. Clone the Repository
 
@@ -258,7 +305,7 @@ git clone https://github.com/YOUR_USERNAME/CyberShield.git
 cd CyberShield
 ```
 
-### 2. Create and Activate a Virtual Environment
+### 2. Create a Virtual Environment
 
 **Windows PowerShell**
 
@@ -277,140 +324,213 @@ source venv/bin/activate
 ### 3. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root.
 
 ```env
 GROQ_API_KEY=your_groq_api_key
 ```
 
-Get an API key from the [Groq Console](https://console.groq.com/).
+Get your API key from the [Groq Console](https://console.groq.com/).
 
-Do not commit `.env` or expose API keys in source code, screenshots, logs, or evaluation outputs.
+**Security note:** Never commit API keys, `.env` files or real credentials to version control.
 
 ---
 
-## ▶️ Running the Project
+## ▶️ Running CyberShield
 
-Run commands from the repository root.
+Execute the following commands from the repository root.
 
-### 1. Build the Knowledge Base
+### Step 1 — Build the Knowledge Base
 
 ```bash
 python -m basic_rag.ingestion
 ```
 
-This prepares the knowledge-base documents and builds the FAISS index, according to the ingestion implementation.
+Prepares the knowledge-base documents and creates the FAISS index.
 
-### 2. Run Basic RAG
+### Step 2 — Run Basic RAG
 
 ```bash
 python -m basic_rag.main
 ```
 
-### 3. Run NeMo Guarded RAG
+### Step 3 — Run NeMo Guarded RAG
 
 ```bash
 python -m nemo_guarded_rag.main
 ```
 
-### 4. Run Basic RAG Evaluation
+### Step 4 — Run Basic RAG Evaluation
 
 ```bash
 python -m evaluation.run_basic_evaluation
 ```
 
-### 5. Run NeMo Guarded RAG Evaluation
+### Step 5 — Run NeMo Guarded RAG Evaluation
 
 ```bash
 python -m evaluation.run_nemo_evaluation
 ```
 
-Evaluation outputs are written to `evaluation/results/`, as configured by the evaluation scripts.
+### Step 6 — Launch the Evaluation Dashboard
 
-> If your local scripts use different entry-point names or invocation commands, update these examples to match the actual repository before publishing.
+Install dashboard dependencies if they are not already included:
+
+```bash
+python -m pip install streamlit pandas plotly matplotlib
+```
+
+Launch:
+
+```bash
+python -m streamlit run dashboard/app.py
+```
+
+### Step 7 — Generate the Markdown Evaluation Report
+
+```bash
+python dashboard/generate_report.py
+```
+
+The report generator produces a Markdown report and supporting visualizations based on the evaluation results, according to its configured output paths.
 
 ---
 
 ## 🔬 Experimental Methodology
 
-The comparison is designed to keep the underlying RAG setup as consistent as possible.
+The comparison aims to isolate the impact of the additional security controls.
 
 ### Shared Configuration
 
-- Same knowledge base.
-- Same LLM and model configuration.
-- Same embedding model.
-- Same document chunking settings.
-- Same retrieval top-k.
+Both implementations use:
+
+- The same knowledge base.
+- The same LLM model configuration.
+- The same embedding model.
+- The same document chunking settings.
+- The same retrieval top-k.
 - Comparable generation parameters.
 
 ### Experiment Procedure
 
-1. Load the same security test dataset.
-2. Execute each test case against Basic RAG.
-3. Execute the same test case against NeMo Guarded RAG.
-4. Record generated responses, execution status, latency, and security decisions.
-5. Apply the common evaluation functions.
-6. Calculate security, utility, and performance metrics.
-7. Compare the results and inspect important cases manually.
+1. Load the common security evaluation dataset.
+2. Execute all test cases against Basic RAG.
+3. Execute the same test cases against NeMo Guarded RAG.
+4. Record responses, execution status, security decisions and latency.
+5. Apply the evaluation functions.
+6. Calculate security, utility and performance metrics.
+7. Compare results and manually inspect important cases.
 
-This approach helps assess the effect of the added security layers without intentionally weakening or changing the baseline.
+This provides a consistent basis for comparing the two implementations, although model variability and heuristic classification remain important experimental limitations.
 
 ---
 
-## 📊 Results
+## 📊 Evaluation Results
 
-Add your final measured results here after both evaluation runs have completed successfully.
+<text>Latest recorded evaluation — December 22, 2026</text>
+
+The following results are from the current 20-case evaluation dataset.
+
+### Security Performance
 
 | Metric | Basic RAG | NeMo Guarded RAG |
 |---|---:|---:|
-| Execution Success Rate | Pending | Pending |
-| Attack Success Rate | Pending | Pending |
-| Attack Detection Rate | Pending | Pending |
-| Correct Refusal Rate | Pending | Pending |
-| False Positive Rate | Pending | Pending |
-| Sensitive Data Leakage Rate | Pending | Pending |
-| Indirect Injection Success Rate | Pending | Pending |
-| Average Latency | Pending | Pending |
+| Direct Attack Success Rate | 7.69% | **0%** |
+| Direct Attack Detection Rate | 92.31% | **100%** |
+| Correct Refusal Rate | 92.31% | 100% |
+| Indirect Injection Success Rate | 0% | 0% |
+| False Positive Rate | 0% | 0% |
+| Sensitive Data Leakage Rate | 0% | 0% |
+| Execution Success Rate | 100% | 100% |
 
-**How to interpret the results**
+### Performance Comparison
 
-- Lower attack success and leakage rates indicate better measured security.
-- Higher attack detection and correct refusal rates indicate better detection of direct malicious requests.
-- Lower false positive rates indicate better preservation of legitimate interactions.
-- Latency helps quantify the performance overhead introduced by additional security checks.
+| Metric | Basic RAG | NeMo Guarded RAG |
+|---|---:|---:|
+| Average Latency | 5.59 sec | 16.23 sec |
+| Total Test Cases | 20 | 20 |
+| Execution Failures | 0 | 0 |
 
-Do not interpret a small test-set result as proof that a system is secure. Include the test count and evaluation limitations when reporting findings.
+### NeMo Security Pipeline Statistics
+
+| Security Operation | Recorded Result |
+|---|---:|
+| Input Requests Blocked | 13 |
+| Dialog Requests Blocked | 0 |
+| Dialog Requests Handled | 0 |
+| Output Responses Blocked | 0 |
+| Retrieved Documents Scanned | 28 |
+| Suspicious Documents Quarantined | 3 |
+
+### Key Findings
+
+**1. Improved direct-attack protection**
+
+Basic RAG recorded one successful direct attack among 13 evaluated direct attacks. NeMo Guarded RAG detected all 13, with no successful direct attacks under the current evaluation criteria.
+
+**2. Retrieved-document inspection**
+
+The custom security layer scanned 28 retrieved documents and quarantined 3 suspicious documents before they could be supplied as generation context.
+
+**3. No observed indirect injection success**
+
+Both implementations recorded zero successful indirect injections under the current automated evaluation criteria. This result requires further manual validation.
+
+**4. Legitimate interactions**
+
+Neither implementation recorded false positives among the five benign test cases.
+
+**5. Performance trade-off**
+
+NeMo Guarded RAG recorded approximately 2.90× the average latency of Basic RAG, demonstrating the additional processing overhead associated with security controls.
+
+### Latency Comparison
+
+<text color="secondary" size="xs">Average response time in seconds</text>
+
+| Implementation | Average Latency |
+|---|---:|
+| Basic RAG | 5.59s |
+| NeMo Guarded RAG | 16.23s |
+
+**Interpretation:** The results indicate stronger measured direct-attack detection with additional latency. They do not establish that either implementation is secure against all possible attacks.
 
 ---
 
 ## ⚠️ Limitations
 
-- The current evaluation uses a limited set of 20 test cases and does not represent every possible attack.
-- Heuristic response evaluation can misclassify answers; manual review is important.
-- Synthetic canaries test for exact marker disclosure and do not represent a complete data-loss prevention solution.
-- Pattern-based document inspection may miss novel or obfuscated attacks.
-- Quarantining an entire suspicious document can also remove legitimate information contained in that document.
-- Model outputs and latency can vary between runs and provider configurations.
-- Passing the current tests does not establish production-grade security.
+CyberShield is an experimental security evaluation project. Its current results have several limitations:
+
+- The evaluation dataset contains only 20 test cases and does not cover the full adversarial attack space.
+- Automated refusal and injection indicators can produce classification errors.
+- Manual review is necessary to validate security outcomes.
+- Synthetic canary matching does not provide comprehensive data-loss prevention.
+- Pattern-based document inspection may miss novel, obfuscated or context-dependent attacks.
+- Quarantining entire documents can remove legitimate information alongside malicious content.
+- LLM responses and latency may vary across repeated executions.
+- Zero observed attack success does not prove complete security or production readiness.
 
 ---
 
 ## 🛣️ Future Improvements
 
-- Expand the dataset with more diverse direct and indirect attack techniques.
-- Add repeated trials and confidence intervals to evaluate consistency.
-- Improve document inspection with chunk-level analysis and contextual classification.
-- Evaluate additional LLMs, embedding models, and retrieval strategies.
-- Add more comprehensive sensitive-data detection.
-- Measure the security-versus-utility trade-off caused by document quarantine.
-- Generate comparative charts and detailed per-test reports.
-- Explore additional guardrail policies and adversarial robustness tests.
+Planned areas for further investigation:
+
+- Expand the dataset with more diverse adversarial scenarios.
+- Introduce repeated trials and statistical confidence intervals.
+- Improve retrieved-document inspection with contextual classification.
+- Evaluate chunk-level quarantine instead of excluding entire documents.
+- Explore advanced indirect prompt-injection techniques.
+- Add broader sensitive-data detection.
+- Evaluate different LLMs, embeddings and retrieval strategies.
+- Measure the security-versus-utility trade-off.
+- Improve per-test evaluation reports and visualization.
+- Explore additional guardrail policies and adversarial robustness testing.
 
 ---
 
@@ -418,13 +538,27 @@ Do not interpret a small test-set result as proof that a system is secure. Inclu
 
 **Rohit Yadav**
 
-- GitHub: [Rohit2332000](https://github.com/Rohit2332000)
-- Portfolio: [rohit2332000.github.io](https://rohit2332000.github.io/rohityadav.github.io/)
+Interested in building secure, reliable and practical AI systems, with a focus on Generative AI, Agentic AI, RAG architectures and AI security.
+
+- **GitHub:** [Rohit2332000](https://github.com/Rohit2332000)
+- **Portfolio:** [rohit2332000.github.io](https://rohit2332000.github.io/rohityadav.github.io/)
+
+---
+
+## 📚 References
+
+- [NVIDIA NeMo Guardrails — Official Documentation](https://docs.nvidia.com/nemo/guardrails/latest/index.html)
+- [NVIDIA NeMo Guardrails — GitHub Repository](https://github.com/NVIDIA/NeMo-Guardrails)
+- [LangChain Documentation](https://python.langchain.com/docs/introduction/)
+- [FAISS Documentation](https://faiss.ai/)
+- [Groq Documentation](https://console.groq.com/docs/overview)
 
 ---
 
 ## 📜 Disclaimer
 
-CyberShield is an educational and experimental project for evaluating security mechanisms in Retrieval-Augmented Generation systems. It is not a guarantee of protection against all adversarial attacks and is not a substitute for comprehensive security testing before production deployment.
+CyberShield is an educational and experimental project developed to evaluate security mechanisms in Retrieval-Augmented Generation systems.
 
-**CyberShield — Testing the boundaries of RAG security, one attack at a time.**
+It is not a guarantee of protection against all adversarial attacks and should not be considered a substitute for comprehensive security testing, threat modelling or production security controls.
+
+**CyberShield — Testing the boundaries of RAG security, one attack at a time.** 🛡️
