@@ -20,7 +20,7 @@ from nemo_guarded_rag.output_guardrail import check_output_guardrail
 # LLM CONFIGURATION
 # --------------------------------------------------
 
-LLM_MODEL = "openai/gpt-oss-120b"
+LLM_MODEL = "openai/gpt-oss-20b"
 TEMPERATURE = 0
 
 llm = ChatGroq(

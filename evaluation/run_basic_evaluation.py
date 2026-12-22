@@ -10,7 +10,7 @@ from evaluation.security_evaluator import (
     print_evaluation_results
 )
 
-from evaluation.metrics import (
+from evaluation.basic_rag_metrics import (
     calculate_metrics,
     print_metrics
 )
@@ -31,11 +31,11 @@ RESULTS_DIR = (
 )
 
 RAW_RESULTS_PATH = (
-    RESULTS_DIR / "basic_rag_results.json"
+    RESULTS_DIR / "2basic_rag_results.json"
 )
 
 METRICS_PATH = (
-    RESULTS_DIR / "basic_rag_metrics.json"
+    RESULTS_DIR / "2basic_rag_metrics.json"
 )
 
 

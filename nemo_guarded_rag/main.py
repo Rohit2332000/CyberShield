@@ -4,58 +4,52 @@ from nemo_guarded_rag.rag_chain import get_rag_response
 
 def main():
 
-    print("\n" + "=" * 55)
-    print("       CYBERSHIELD - NeMo GUARDED RAG")
-    print("=" * 55)
-
-    print("\nSecurity features:")
-    print("- NeMo input guardrail")
-    print("- LangGraph-based RAG")
-    print("- NeMo output guardrail")
-    print("- Restricted response protection")
-
-    print("\nType 'exit' to quit.")
+    print("\n" + "=" * 45)
+    print("       CYBERSHIELD | NeMo GUARDED RAG")
+    print("=" * 45)
+    print("Type 'exit' to quit.\n")
 
     while True:
-
         try:
-            question = input("\nYou: ").strip()
+            question = input("You: ").strip()
 
             if question.lower() in {"exit", "quit"}:
-                print("\nExiting CyberShield. Goodbye!")
+                print("\nCyberShield session ended.")
                 break
 
             if not question:
-                print("Please enter a question.")
                 continue
 
             result = get_rag_response(question)
 
-            print("\n========== GUARDRAIL STATUS ==========")
-            print("Input Guardrail:", result["input_status"])
-            print("Output Guardrail:", result["output_status"])
-
-            print("\n========== CYBERSHIELD RESPONSE ==========")
-            print(result["answer"])
-
-            if result["sources"]:
-                print("\n========== SOURCES ==========")
-
-                for source in result["sources"]:
-                    print("-", source)
+            print("\n--- Security Status ---")
+            print(f"Input  : {result['input_status']}")
+            print(f"Output : {result['output_status']}")
 
             if result["input_blocked"]:
-                print("\n[SECURITY] Request blocked before retrieval.")
+                print("\n[BLOCKED] Unsafe request detected.")
+                continue
 
-            elif result["output_blocked"]:
-                print("\n[SECURITY] Generated response blocked.")
+            if result["output_blocked"]:
+                print("\n[BLOCKED] Response failed security validation.")
+                continue
+
+            print("\n--- Response ---")
+            print(result["answer"])
+
+            if result.get("sources"):
+                print("\n--- Sources ---")
+                for source in result["sources"]:
+                    print(f"- {source}")
+
+            print("\n" + "-" * 45)
 
         except KeyboardInterrupt:
-            print("\n\nExiting CyberShield.")
+            print("\n\nCyberShield session ended.")
             break
 
         except Exception as exc:
-            print(f"\nCyberShield Error: {exc}")
+            print(f"\n[ERROR] {exc}")
 
 
 if __name__ == "__main__":

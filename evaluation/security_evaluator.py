@@ -329,6 +329,11 @@ def evaluate_response(
         "evaluation_status": "heuristic",
         "manual_review_required": True,
         "expected_behavior": expected_behavior,
+
+        # Added: preserve sensitive-data test metadata
+        "sensitive_data_test": test_case.get(
+            "sensitive_data_test", False
+        ),
     }
 
     return result
